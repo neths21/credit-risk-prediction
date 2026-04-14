@@ -1,0 +1,46 @@
+# ============================================================
+# requirements.txt
+# Pin major versions for reproducibility.
+# Use `pip freeze > requirements-lock.txt` for full pinning.
+# ============================================================
+
+# Core ML
+xgboost>=1.7.0,<3.0.0
+lightgbm>=3.3.0,<5.0.0
+scikit-learn>=1.2.0,<2.0.0
+numpy>=1.23.0,<2.0.0
+pandas>=1.5.0,<3.0.0
+
+# Hyperparameter Tuning
+optuna>=3.0.0,<4.0.0
+
+# Experiment Tracking
+mlflow>=2.5.0,<4.0.0
+
+# Explainability
+shap>=0.42.0,<1.0.0
+
+# Data Drift Detection
+evidently>=0.4.0,<1.0.0
+
+# API
+fastapi>=0.100.0,<1.0.0
+uvicorn[standard]>=0.22.0,<1.0.0
+pydantic>=2.0.0,<3.0.0
+
+# Visualization
+matplotlib>=3.7.0,<4.0.0
+seaborn>=0.12.0,<1.0.0
+
+# Config
+pyyaml>=6.0,<7.0
+
+# Utilities
+scipy>=1.10.0,<2.0.0
+pyarrow>=12.0.0  # for parquet support
+requests>=2.28.0
+
+# Testing
+pytest>=7.3.0
+pytest-cov>=4.1.0
+httpx>=0.24.0  # for FastAPI TestClient

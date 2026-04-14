@@ -1,0 +1,90 @@
+# .github/workflows/ci.yml
+#
+# CI/CD pipeline that runs on every push.
+# This is what "production-ready" looks like:
+# tests pass → build succeeds → optionally deploy.
+#
+# WHY CI/CD:
+# Catches broken code before it reaches production.
+# Enforces test discipline — no merging without passing tests.
+# Automates repetitive build/deploy steps.
+
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+
+  # ── Run Tests ──────────────────────────────────────────
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run linting (flake8)
+        run: |
+          pip install flake8
+          flake8 src/ api/ --max-line-length=100 --ignore=E501,W503
+
+      - name: Run tests with coverage
+        run: |
+          pytest tests/ -v --cov=src --cov-report=xml --cov-report=term
+
+      - name: Upload coverage report
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./coverage.xml
+
+  # ── Build Docker Image ──────────────────────────────────
+  docker:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    needs: test   # Only build if tests pass
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Build Docker image
+        run: |
+          docker build -t credit-risk-api:${{ github.sha }} .
+          docker build -t credit-risk-api:latest .
+
+      - name: Test Docker health
+        run: |
+          docker run -d --name test-api -p 8000:8000 credit-risk-api:latest
+          sleep 10
+          curl -f http://localhost:8000/ || exit 1
+          docker stop test-api
+
+  # ── Deploy (uncomment for cloud deployment) ─────────────
+  # deploy:
+  #   name: Deploy to Cloud Run
+  #   runs-on: ubuntu-latest
+  #   needs: docker
+  #   if: github.ref == 'refs/heads/main'
+  #
+  #   steps:
+  #     - uses: google-github-actions/deploy-cloudrun@v1
+  #       with:
+  #         service: credit-risk-api
+  #         image: gcr.io/${{ secrets.GCP_PROJECT }}/credit-risk-api:latest
+  #         region: us-central1

@@ -1,0 +1,58 @@
+# ============================================================
+# docker-compose.yml
+#
+# Orchestrates multiple services for local development:
+# - API service (FastAPI)
+# - MLflow tracking server
+#
+# Usage:
+#   docker-compose up        # Start all services
+#   docker-compose up api    # Start only API
+#   docker-compose down      # Stop all services
+# ============================================================
+
+version: "3.9"
+
+services:
+
+  # ── FastAPI Prediction Service ────────────────────────────
+  api:
+    build: .
+    container_name: credit-risk-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount models and config for easy updates without rebuild
+      - ./models:/app/models
+      - ./configs:/app/configs
+      - ./reports:/app/reports
+    environment:
+      - PYTHONPATH=/app
+      - LOG_LEVEL=INFO
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # ── MLflow Tracking Server ───────────────────────────────
+  mlflow:
+    image: python:3.10-slim
+    container_name: mlflow-server
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/mlruns
+    command: >
+      bash -c "pip install mlflow --quiet &&
+               mlflow server
+               --backend-store-uri file:///mlruns
+               --default-artifact-root file:///mlruns
+               --host 0.0.0.0
+               --port 5000"
+    restart: unless-stopped
+
+networks:
+  default:
+    name: credit-risk-network

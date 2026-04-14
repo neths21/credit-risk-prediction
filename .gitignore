@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# Conda
+.conda/
+
+# Data (don't commit raw data to git — use DVC or S3)
+data/raw/
+data/processed/
+data/reference/
+
+# Models (large binaries — use MLflow or S3)
+models/*.pkl
+models/*.joblib
+models/*.pt
+models/*.onnx
+
+# MLflow artifacts
+mlruns/
+
+# Reports (generated artifacts)
+reports/*.png
+reports/*.html
+reports/*.json
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Docker
+.dockerignore
+
+# Environment files
+.env
+.env.local
+secrets.yaml
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/

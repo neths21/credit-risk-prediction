@@ -1,0 +1,96 @@
+# ============================================================
+# configs/config.yaml
+# Central configuration for the entire pipeline.
+# Keeping config separate from code is a best practice —
+# it lets you change behavior without touching source code.
+# ============================================================
+
+project:
+  name: "credit-risk-prediction"
+  version: "1.0.0"
+
+data:
+  raw_path: "data/raw/credit_data.csv"
+  processed_path: "data/processed/features.parquet"
+  reference_path: "data/reference/reference_data.parquet"   # for drift detection
+  test_size: 0.2
+  val_size: 0.1
+  random_state: 42
+  target_column: "default_payment_next_month"
+
+features:
+  # Columns to drop before training (IDs, leakage risks)
+  drop_columns: ["ID"]
+
+  # Numerical features to scale
+  numerical_features:
+    - "LIMIT_BAL"
+    - "AGE"
+    - "BILL_AMT1"
+    - "BILL_AMT2"
+    - "BILL_AMT3"
+    - "BILL_AMT4"
+    - "BILL_AMT5"
+    - "BILL_AMT6"
+    - "PAY_AMT1"
+    - "PAY_AMT2"
+    - "PAY_AMT3"
+    - "PAY_AMT4"
+    - "PAY_AMT5"
+    - "PAY_AMT6"
+
+  # Categorical features for encoding
+  categorical_features:
+    - "SEX"
+    - "EDUCATION"
+    - "MARRIAGE"
+    - "PAY_0"
+    - "PAY_2"
+    - "PAY_3"
+    - "PAY_4"
+    - "PAY_5"
+    - "PAY_6"
+
+model:
+  algorithm: "xgboost"   # options: "xgboost", "lightgbm"
+  model_path: "models/credit_risk_model.pkl"
+  preprocessor_path: "models/preprocessor.pkl"
+
+  # Default hyperparameters (used without tuning)
+  params:
+    n_estimators: 300
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    scale_pos_weight: 3.5   # handles class imbalance (ratio of negatives/positives)
+    use_label_encoder: false
+    eval_metric: "auc"
+    random_state: 42
+
+  # Hyperparameter search space for tuning
+  tuning:
+    n_trials: 50            # Optuna trials
+    cv_folds: 5
+    metric: "roc_auc"
+    search_space:
+      n_estimators: [100, 500]
+      max_depth: [3, 9]
+      learning_rate: [0.01, 0.3]
+      subsample: [0.6, 1.0]
+      colsample_bytree: [0.6, 1.0]
+      min_child_weight: [1, 10]
+
+mlflow:
+  tracking_uri: "mlruns"    # local file-based tracking
+  experiment_name: "credit-risk-experiment"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  model_path: "models/credit_risk_model.pkl"
+  preprocessor_path: "models/preprocessor.pkl"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
